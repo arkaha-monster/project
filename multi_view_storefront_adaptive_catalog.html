@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>БайтПёс — магазин электроники</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #131720;
+      --surface-2: #1a202c;
+      --text: #f3f6fb;
+      --muted: #9aa5b8;
+      --border: rgba(255, 255, 255, 0.1);
+      --accent: #f97316;
+      --accent-soft: rgba(249, 115, 22, 0.14);
+    }
+    [data-theme="light"] {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-2: #eef2f7;
+      --text: #0f172a;
+      --muted: #556277;
+      --border: rgba(15, 23, 42, 0.1);
+      --accent: #ea580c;
+      --accent-soft: rgba(234, 88, 12, 0.12);
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .bp-surface { background: var(--surface); border-color: var(--border); }
+    .bp-surface-2 { background: var(--surface-2); border-color: var(--border); }
+    .bp-muted { color: var(--muted); }
+    .bp-border { border-color: var(--border); }
+    .bp-accent { background: var(--accent); color: #fff; }
+    .bp-accent-soft { background: var(--accent-soft); color: var(--accent); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Шапка сайта -->
+  <header class="sticky top-0 z-30 border-b bp-border backdrop-blur-md" style="background: color-mix(in srgb, var(--bg) 88%, transparent);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Логотип + маскот + выдвижное меню -->
+      <div class="relative shrink-0">
+        <button id="logo-menu-btn" type="button" onclick="toggleLogoMenu()" aria-expanded="false" class="flex items-center gap-3 text-left shrink-0">
+          <div class="w-10 h-10 rounded-2xl overflow-hidden border bp-border bp-surface-2 flex items-center justify-center">
+            <img
+              src="image_710e68.jpg"
+              alt="Маскот БайтПёс"
+              class="w-full h-full object-cover"
+              onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='mascot.png';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}"
+            />
+            <span class="hidden w-full h-full items-center justify-center text-lg">🐶</span>
+          </div>
+          <div>
+            <div class="font-extrabold tracking-tight text-base leading-none">БайтПёс</div>
+            <div class="text-[11px] bp-muted mt-0.5">меню ▾</div>
+          </div>
+        </button>
+
+        <div id="logo-menu" class="hidden absolute left-0 mt-2 w-56 rounded-2xl border bp-border bp-surface shadow-2xl p-2 space-y-1 z-40">
+          <button type="button" onclick="setPage('home'); closeLogoMenu();" class="w-full text-left px-3 py-2 rounded-xl text-sm font-semibold hover:bg-white/5">Главная</button>
+          <button type="button" onclick="setPage('catalog'); closeLogoMenu();" class="w-full text-left px-3 py-2 rounded-xl text-sm font-semibold hover:bg-white/5">Каталог</button>
+          <button type="button" onclick="setPage('about'); closeLogoMenu();" class="w-full text-left px-3 py-2 rounded-xl text-sm font-semibold hover:bg-white/5">О нас</button>
+          <button type="button" onclick="setPage('contacts'); closeLogoMenu();" class="w-full text-left px-3 py-2 rounded-xl text-sm font-semibold hover:bg-white/5">Контакты</button>
+          <button type="button" onclick="handleAuthButtonClick(); closeLogoMenu();" class="w-full text-left px-3 py-2 rounded-xl text-sm font-semibold hover:bg-white/5">Личный кабинет</button>
+          <button type="button" onclick="openSupportModal(); closeLogoMenu();" class="w-full text-left px-3 py-2 rounded-xl text-sm font-semibold hover:bg-white/5">Поддержка</button>
+        </div>
+      </div>
+
+      <!-- Навигация по разделам (многостраничный режим без перезагрузки) -->
+      <nav class="flex items-center gap-1.5 sm:gap-2">
+        <button type="button" onclick="setPage('home')" id="nav-home" class="px-3 py-2 rounded-xl text-sm font-semibold bp-accent transition">
+          Главная
+        </button>
+        <button type="button" onclick="setPage('catalog')" id="nav-catalog" class="px-3 py-2 rounded-xl text-sm font-semibold bp-surface-2 border bp-border hover:opacity-90 transition">
+          Каталог
+        </button>
+        <button type="button" onclick="setPage('about')" id="nav-about" class="hidden md:inline-flex px-3 py-2 rounded-xl text-sm font-semibold bp-surface-2 border bp-border hover:opacity-90 transition">
+          О нас
+        </button>
+        <button type="button" onclick="setPage('contacts')" id="nav-contacts" class="hidden md:inline-flex px-3 py-2 rounded-xl text-sm font-semibold bp-surface-2 border bp-border hover:opacity-90 transition">
+          Контакты
+        </button>
+
+        <!-- Переключатель темы с солнцем и луной -->
+        <button
+          type="button"
+          onclick="toggleTheme()"
+          aria-label="Переключить тему"
+          class="px-3 py-2 rounded-xl text-sm font-semibold bp-surface-2 border bp-border flex items-center gap-1.5 hover:opacity-90 transition"
+        >
+          <span>☀️</span>
+          <span class="hidden sm:inline">/</span>
+          <span>🌙</span>
+        </button>
+
+        <button type="button" onclick="toggleCart(true)" class="px-3 py-2 rounded-xl text-sm font-semibold bp-surface-2 border bp-border flex items-center gap-2 hover:opacity-90 transition">
+          <span>Корзина</span>
+          <span id="cart-count" class="px-1.5 py-0.5 rounded-lg bg-orange-500/20 text-orange-400 text-xs font-extrabold">0</span>
+        </button>
+      </nav>
+
+      <!-- Кнопка входа / профиля (вкладка админа видна только администратору) -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="admin-btn" type="button" onclick="setPage('admin')" class="px-3 py-2 rounded-xl text-xs font-bold border bp-border bp-surface-2 hover:opacity-90 transition hidden">
+          Админ
+        </button>
+        <button id="auth-btn" type="button" onclick="handleAuthButtonClick()" class="px-3.5 py-2 rounded-xl text-sm font-semibold border bp-border bp-surface hover:opacity-90 transition shrink-0">
+          Войти
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Основной контент -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- СТРАНИЦА 1: ГЛАВНАЯ -->
+    <section id="page-home" class="space-y-6">
+      <div class="rounded-3xl border bp-border bp-surface p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bp-accent-soft">
+            БайтПёс • Каталог электроники
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+            Техника — это к нам, гав!
+          </h1>
+          <p class="text-sm sm:text-base bp-muted max-w-xl">
+            Подберём смартфон, ноутбук, часы, звук или консоль без лишнего лая. Выбирай цвет и память в карточке, собирай корзину и храни заказы в аккаунте.
+          </p>
+          <div class="flex flex-wrap gap-2.5 pt-1">
+            <button type="button" onclick="setPage('catalog')" class="px-5 py-3 rounded-2xl text-sm font-bold bp-accent hover:opacity-95 transition">
+              Открыть каталог
+            </button>
+            <button type="button" onclick="openSupportModal()" class="px-5 py-3 rounded-2xl text-sm font-semibold border bp-border bp-surface-2 hover:opacity-90 transition">
+              Поддержка
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 flex flex-col items-center justify-center">
+          <div class="w-56 h-56 sm:w-64 sm:h-64 rounded-3xl border bp-border bp-surface-2 overflow-hidden flex items-center justify-center shadow-xl">
+            <img
+              src="image_710e68.jpg"
+              alt="Маскот БайтПёс"
+              class="w-full h-full object-cover"
+              onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='mascot.png';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}"
+            />
+            <span class="hidden w-full h-full items-center justify-center text-6xl">🐶</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Быстрые карточки разделов -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <button type="button" onclick="setPage('catalog')" class="text-left rounded-3xl border bp-border bp-surface p-5 hover:border-orange-500/50 transition space-y-1">
+          <div class="text-xs font-bold uppercase bp-muted">Раздел</div>
+          <div class="text-lg font-extrabold">Каталог товаров</div>
+          <div class="text-xs bp-muted">Категории, бренды, серии, цвета и варианты памяти</div>
+        </button>
+        <button type="button" onclick="handleAuthButtonClick()" class="text-left rounded-3xl border bp-border bp-surface p-5 hover:border-orange-500/50 transition space-y-1">
+          <div class="text-xs font-bold uppercase bp-muted">Аккаунт</div>
+          <div class="text-lg font-extrabold">Кабинет и заказы</div>
+          <div class="text-xs bp-muted">Регистрация, вход и синхронизация корзины</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- СТРАНИЦА 2: КАТАЛОГ (сверху на мобилке, слева на ПК от 1024px) -->
+    <section id="page-catalog" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Боковое/верхнее меню каталога -->
+        <aside class="lg:col-span-3 lg:sticky lg:top-20 rounded-3xl border bp-border bp-surface p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider bp-muted">Меню каталога</h2>
+            <button type="button" onclick="resetFilters()" class="text-xs font-semibold text-orange-400 hover:underline">
+              Сброс
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold uppercase bp-muted">Категории</div>
+            <div id="category-chips" class="flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-visible no-scrollbar pb-1"></div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold uppercase bp-muted">Бренды</div>
+            <div id="brand-chips" class="flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-visible no-scrollbar pb-1"></div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold uppercase bp-muted">Серии</div>
+            <div id="series-chips" class="flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-visible no-scrollbar pb-1"></div>
+          </div>
+        </aside>
+
+        <!-- Правая колонка с поиском и карточками -->
+        <div class="lg:col-span-9 space-y-4">
+          <div class="rounded-3xl border bp-border bp-surface p-4 space-y-3">
+            <div class="flex flex-col md:flex-row gap-3">
+              <input
+                id="search-input"
+                type="text"
+                oninput="updateFilters()"
+                placeholder="Поиск по модели, бренду или характеристикам..."
+                class="flex-1 px-4 py-2.5 rounded-2xl border bp-border bp-surface-2 text-sm outline-none focus:ring-2 focus:ring-orange-500/40"
+              />
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl border bp-border bp-surface-2 text-sm cursor-pointer select-none">
+                  <input id="only-stock" type="checkbox" onchange="updateFilters()" class="accent-orange-500" />
+                  <span>Только в наличии</span>
+                </label>
+                <button type="button" onclick="togglePriceFilter()" class="px-3.5 py-2.5 rounded-2xl border bp-border bp-surface-2 text-sm font-semibold">
+                  Цена <span id="price-toggle-label">▾</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="price-panel" class="hidden pt-2 border-t bp-border flex flex-col sm:flex-row sm:items-center gap-3">
+              <span class="text-sm bp-muted">Макс. цена: <strong id="price-value" class="text-current">250 000 ₽</strong></span>
+              <input id="price-range" type="range" min="5000" max="250000" step="5000" value="250000" oninput="updateFilters()" class="w-full sm:w-72 accent-orange-500" />
+            </div>
+
+            <div id="hierarchy-breadcrumb" class="text-xs bp-muted"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+            <div id="results-count" class="text-sm bp-muted"></div>
+            <div class="flex items-center gap-3 text-xs bp-muted">
+              <span>Всего моделей: <strong id="stat-total" class="text-current">0</strong></span>
+            </div>
+          </div>
+
+          <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- СТРАНИЦА 4: АДМИН-ПАНЕЛЬ (доступна только при входе с правами администратора) -->
+    <section id="page-admin" class="hidden space-y-4">
+      <div class="rounded-3xl border bp-border bp-surface p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-extrabold">Кабинет администратора «БайтПёс»</h2>
+          <button type="button" onclick="setPage('catalog')" class="px-3 py-1.5 rounded-xl bp-surface-2 text-xs font-semibold">
+            К каталогу
+          </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2 p-3 rounded-2xl border bp-border bp-surface-2">
+          <input id="sb-url" type="url" placeholder="Supabase URL (опционально)" class="px-3 py-2 rounded-xl border bp-border bp-surface text-xs outline-none" />
+          <input id="sb-key" type="password" placeholder="Supabase Anon Key (опционально)" class="px-3 py-2 rounded-xl border bp-border bp-surface text-xs outline-none" />
+          <button type="button" onclick="saveBackendConfig()" class="px-3 py-2 rounded-xl text-xs font-bold bp-surface border bp-border hover:border-orange-500/60">
+            Сохранить API-конфиг
+          </button>
+        </div>
+        <form onsubmit="adminAddProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2 p-3 rounded-2xl border bp-border bp-surface-2">
+          <input id="page-adm-category" required placeholder="Категория" class="px-3 py-2 rounded-xl border bp-border bp-surface text-xs outline-none" />
+          <input id="page-adm-brand" required placeholder="Бренд" class="px-3 py-2 rounded-xl border bp-border bp-surface text-xs outline-none" />
+          <input id="page-adm-series" required placeholder="Серия" class="px-3 py-2 rounded-xl border bp-border bp-surface text-xs outline-none" />
+          <input id="page-adm-name" required placeholder="Название модели" class="px-3 py-2 rounded-xl border bp-border bp-surface text-xs outline-none" />
+          <button type="submit" class="px-3 py-2 rounded-xl text-xs font-bold bp-accent">+ Добавить</button>
+        </form>
+        <div id="page-admin-products-list" class="space-y-2"></div>
+        <div class="pt-3 border-t bp-border space-y-2">
+          <div class="text-sm font-bold">Заказы покупателей (локальная БД / API)</div>
+          <div id="page-admin-orders-list" class="space-y-2 text-xs bp-muted"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- СТРАНИЦА 5: О НАС -->
+    <section id="page-about" class="hidden space-y-4">
+      <div class="rounded-3xl border bp-border bp-surface p-6 sm:p-8 space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bp-accent-soft">
+          О нас • БайтПёс
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold">История магазина «БайтПёс»</h2>
+        <p class="text-sm sm:text-base bp-muted leading-relaxed">
+          Всё началось в Собачьем переулке, 12, когда старый бульдог с маскота случайно обнюхал коробку с флагманами и залаял только на те модели, у которых честная цена и нормальная батарея. Так родился «БайтПёс» — магазин электроники без маркетингового шума, где мы сами проверяем расцветки, объёмы памяти и наличие перед тем, как выложить товар в каталог.
+        </p>
+        <p class="text-sm sm:text-base bp-muted leading-relaxed">
+          Мы привозим смартфоны, ноутбуки, часы, наушники и консоли, помогаем подобрать нужный объём памяти и цвет корпуса, а если что-то пошло не так — быстро отвечаем в поддержке без скриптов и автоответчиков.
+        </p>
+      </div>
+    </section>
+
+    <!-- СТРАНИЦА 6: КОНТАКТЫ -->
+    <section id="page-contacts" class="hidden space-y-4">
+      <div class="rounded-3xl border bp-border bp-surface p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="space-y-3">
+          <h2 class="text-2xl font-extrabold">Контакты «БайтПёс»</h2>
+          <p class="text-sm bp-muted">Адрес: Собачий переулок, 12</p>
+          <p class="text-sm bp-muted">Телефон: +7 (900) 555-35-35</p>
+          <p class="text-sm bp-muted">Email: support@bytedog.ru</p>
+          <p class="text-sm bp-muted">Режим работы: ежедневно с 10:00 до 21:00</p>
+        </div>
+        <div class="rounded-2xl border bp-border bp-surface-2 p-4 flex flex-col justify-between gap-4">
+          <div class="text-sm font-bold">Нужна помощь с заказом или подбором модели?</div>
+          <button type="button" onclick="openSupportModal()" class="px-4 py-3 rounded-2xl text-sm font-bold bp-accent">
+            Написать в поддержку
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Футер с контактами и кнопкой поддержки -->
+  <footer class="border-t bp-border bp-surface mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="space-y-1">
+        <div class="font-extrabold text-base">БайтПёс</div>
+        <div class="text-sm bp-muted">Адрес: Собачий переулок, 12 • Тел: +7 (900) 555-35-35 • support@bytedog.ru</div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button type="button" onclick="openSupportModal()" class="px-4 py-2.5 rounded-2xl text-sm font-bold bp-accent hover:opacity-95 transition">
+          Поддержка
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Боковая корзина -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/60" onclick="toggleCart(false)"></div>
+    <aside class="absolute right-0 top-0 h-full w-full max-w-md bp-surface border-l bp-border p-5 flex flex-col justify-between">
+      <div class="flex items-center justify-between border-b bp-border pb-4">
+        <h2 class="text-lg font-extrabold">Корзина</h2>
+        <button type="button" onclick="toggleCart(false)" class="px-3 py-1 rounded-xl bp-surface-2 text-sm">✕</button>
+      </div>
+      <div id="cart-items" class="flex-1 overflow-y-auto py-4 space-y-3"></div>
+      <div class="border-t bp-border pt-4 space-y-3">
+        <div class="flex items-center justify-between text-base font-extrabold">
+          <span>Итого</span>
+          <span id="cart-total">0 ₽</span>
+        </div>
+        <button type="button" onclick="checkoutCart()" class="w-full py-3 rounded-2xl text-sm font-bold bp-accent">
+          Оформить заказ
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Модалка входа / регистрации -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/60" onclick="closeModal('auth-modal')"></div>
+    <div class="relative w-full max-w-md rounded-3xl border bp-border bp-surface p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 id="auth-title" class="text-xl font-extrabold">Вход в аккаунт</h2>
+        <button type="button" onclick="closeModal('auth-modal')" class="px-3 py-1 rounded-xl bp-surface-2 text-sm">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bp-surface-2">
+        <button id="tab-login" type="button" onclick="switchAuthTab('login')" class="py-2 rounded-xl text-sm font-bold bp-accent">Вход</button>
+        <button id="tab-register" type="button" onclick="switchAuthTab('register')" class="py-2 rounded-xl text-sm font-semibold bp-muted">Регистрация</button>
+      </div>
+      <form onsubmit="submitAuth(event)" class="space-y-3">
+        <div id="auth-name-wrap" class="hidden">
+          <label class="block text-xs bp-muted mb-1">Имя</label>
+          <input id="auth-name" type="text" placeholder="Алексей" class="w-full px-4 py-2.5 rounded-2xl border bp-border bp-surface-2 text-sm outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs bp-muted mb-1">Email</label>
+          <input id="auth-email" type="email" required placeholder="user@bytedog.ru" class="w-full px-4 py-2.5 rounded-2xl border bp-border bp-surface-2 text-sm outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs bp-muted mb-1">Пароль</label>
+          <input id="auth-password" type="password" required minlength="6" placeholder="••••••••" class="w-full px-4 py-2.5 rounded-2xl border bp-border bp-surface-2 text-sm outline-none" />
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs bp-muted cursor-pointer">
+          <input id="auth-admin-demo" type="checkbox" class="accent-orange-500" />
+          <span>Аккаунт администратора (демо-роль для локальной БД)</span>
+        </label>
+        <button type="submit" class="w-full py-3 rounded-2xl text-sm font-bold bp-accent">Продолжить</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Модалка поддержки -->
+  <div id="support-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/60" onclick="closeModal('support-modal')"></div>
+    <div class="relative w-full max-w-md rounded-3xl border bp-border bp-surface p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xl font-extrabold">Поддержка «БайтПёс»</h2>
+        <button type="button" onclick="closeModal('support-modal')" class="px-3 py-1 rounded-xl bp-surface-2 text-sm">✕</button>
+      </div>
+      <form onsubmit="submitSupport(event)" class="space-y-3">
+        <input type="email" required placeholder="Ваш email для ответа" class="w-full px-4 py-2.5 rounded-2xl border bp-border bp-surface-2 text-sm outline-none" />
+        <textarea required rows="4" placeholder="Опишите вопрос по заказу, наличию или модели..." class="w-full px-4 py-2.5 rounded-2xl border bp-border bp-surface-2 text-sm outline-none"></textarea>
+        <button type="submit" class="w-full py-3 rounded-2xl text-sm font-bold bp-accent">Отправить обращение</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Личный кабинет пользователя -->
+  <div id="profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/60" onclick="closeModal('profile-modal')"></div>
+    <div class="relative w-full max-w-2xl rounded-3xl border bp-border bp-surface p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-extrabold">Личный кабинет</h2>
+          <p id="profile-meta" class="text-xs bp-muted"></p>
+        </div>
+        <button type="button" onclick="closeModal('profile-modal')" class="px-3 py-1 rounded-xl bp-surface-2 text-sm">✕</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="rounded-2xl border bp-border bp-surface-2 p-4 space-y-2">
+          <div class="text-sm font-bold">Избранные модели</div>
+          <div id="profile-favorites" class="space-y-2 text-xs bp-muted"></div>
+        </div>
+        <div class="rounded-2xl border bp-border bp-surface-2 p-4 space-y-2">
+          <div class="text-sm font-bold">История заказов</div>
+          <div id="profile-orders" class="space-y-2 text-xs bp-muted"></div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="logoutUser()" class="px-4 py-2 rounded-xl border bp-border text-xs font-bold text-rose-400">Выйти</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Кабинет администратора -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/60" onclick="closeModal('admin-modal')"></div>
+    <div class="relative w-full max-w-3xl rounded-3xl border bp-border bp-surface p-6 space-y-4 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xl font-extrabold">Кабинет администратора «БайтПёс»</h2>
+        <button type="button" onclick="closeModal('admin-modal')" class="px-3 py-1 rounded-xl bp-surface-2 text-sm">✕</button>
+      </div>
+      <form onsubmit="adminAddProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2 p-3 rounded-2xl border bp-border bp-surface-2">
+        <input id="adm-category" required placeholder="Категория" class="px-3 py-2 rounded-xl border bp-border bp-surface text-xs outline-none" />
+        <input id="adm-brand" required placeholder="Бренд" class="px-3 py-2 rounded-xl border bp-border bp-surface text-xs outline-none" />
+        <input id="adm-series" required placeholder="Серия" class="px-3 py-2 rounded-xl border bp-border bp-surface text-xs outline-none" />
+        <input id="adm-name" required placeholder="Название модели" class="px-3 py-2 rounded-xl border bp-border bp-surface text-xs outline-none" />
+        <button type="submit" class="px-3 py-2 rounded-xl text-xs font-bold bp-accent">+ Добавить</button>
+      </form>
+      <div id="admin-products-list" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- Модалка карточки товара с выбором цвета и конфигурации -->
+  <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/60" onclick="closeModal('product-modal')"></div>
+    <div class="relative w-full max-w-lg rounded-3xl border bp-border bp-surface p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div id="pm-meta" class="text-xs bp-muted"></div>
+          <h2 id="pm-title" class="text-xl font-extrabold"></h2>
+        </div>
+        <button type="button" onclick="closeModal('product-modal')" class="px-3 py-1 rounded-xl bp-surface-2 text-sm">✕</button>
+      </div>
+      <div id="pm-visual"></div>
+      <p id="pm-specs" class="text-sm bp-muted"></p>
+      <div class="space-y-2">
+        <div class="text-xs font-bold uppercase bp-muted">Цвет корпуса</div>
+        <div id="pm-colors" class="flex flex-wrap gap-2"></div>
+      </div>
+      <div class="space-y-2">
+        <div class="text-xs font-bold uppercase bp-muted">Конфигурация / размер</div>
+        <div id="pm-variants" class="flex flex-wrap gap-2"></div>
+      </div>
+      <div class="flex items-center justify-between pt-3 border-t bp-border">
+        <div>
+          <div class="text-xs bp-muted">Цена</div>
+          <div id="pm-price" class="text-2xl font-extrabold"></div>
+        </div>
+        <button id="pm-add-btn" type="button" class="px-5 py-3 rounded-2xl text-sm font-bold bp-accent">
+          В корзину
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Тост-уведомление -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2.5 rounded-2xl text-sm font-semibold bp-surface border bp-border shadow-xl"></div>
+
+  <script>
+    function safeLoadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function safeSaveJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (_) {}
+    }
+
+    const STORAGE_KEYS = {
+      catalog: 'bytedog_catalog_v1',
+      users: 'bytedog_users_db_v1',
+      cart: 'bytedog_cart_v1',
+      favorites: 'bytedog_favorites_v1',
+      orders: 'bytedog_orders_v1',
+      user: 'bytedog_user_v1',
+      theme: 'bytedog_theme_v1'
+    };
+
+    const SEED_PRODUCTS = [
+      // Телефоны: Apple (iPhone 18 / 17 / 16)
+      { id: 101, category: 'Телефоны', brand: 'Apple', series: 'iPhone 18', name: 'iPhone 18', price: 99990, specs: 'OLED 120 Гц, A20', inStock: true, icon: 'phone', colors: ['Black', 'White', 'Blue', 'Burgundy'], variants: [{ label: '256 ГБ', delta: 0 }, { label: '512 ГБ', delta: 15000 }] },
+      { id: 102, category: 'Телефоны', brand: 'Apple', series: 'iPhone 18', name: 'iPhone 18 Pro', price: 129990, specs: 'ProMotion, 3 камеры', inStock: true, icon: 'phone', colors: ['Titanium', 'Black', 'Glacier', 'Burgundy'], variants: [{ label: '256 ГБ', delta: 0 }, { label: '512 ГБ', delta: 18000 }, { label: '1 ТБ', delta: 36000 }] },
+      { id: 103, category: 'Телефоны', brand: 'Apple', series: 'iPhone 18', name: 'iPhone 18 Pro Max', price: 149990, specs: '6.9", титан', inStock: true, icon: 'phone', colors: ['Titanium', 'Desert', 'Black'], variants: [{ label: '256 ГБ', delta: 0 }, { label: '512 ГБ', delta: 20000 }, { label: '1 ТБ', delta: 40000 }] },
+      { id: 104, category: 'Телефоны', brand: 'Apple', series: 'iPhone 17', name: 'iPhone 17 Air', price: 109990, specs: 'Ультратонкий корпус', inStock: true, icon: 'phone', colors: ['Sky Blue', 'White', 'Black'], variants: [{ label: '256 ГБ', delta: 0 }, { label: '512 ГБ', delta: 16000 }] },
+      { id: 105, category: 'Телефоны', brand: 'Apple', series: 'iPhone 17', name: 'iPhone 17 Pro', price: 118990, specs: '120 Гц, Pro-камеры', inStock: true, icon: 'phone', colors: ['Silver', 'Black', 'Orange'], variants: [{ label: '256 ГБ', delta: 0 }, { label: '512 ГБ', delta: 17000 }] },
+      { id: 106, category: 'Телефоны', brand: 'Apple', series: 'iPhone 16', name: 'iPhone 16 Pro Max', price: 104990, specs: '6.9", 4K 120', inStock: false, icon: 'phone', colors: ['Desert', 'Natural Titanium', 'Black'], variants: [{ label: '256 ГБ', delta: 0 }, { label: '512 ГБ', delta: 15000 }] },
+
+      // Телефоны: Samsung (Galaxy S26 / S25 / S24)
+      { id: 121, category: 'Телефоны', brand: 'Samsung', series: 'Galaxy S26', name: 'Galaxy S26 Ultra', price: 134990, specs: 'S Pen, AMOLED 120 Гц', inStock: true, icon: 'phone', colors: ['Titanium Gray', 'Black', 'Cobalt'], variants: [{ label: '256 ГБ', delta: 0 }, { label: '512 ГБ', delta: 18000 }, { label: '1 ТБ', delta: 35000 }] },
+      { id: 122, category: 'Телефоны', brand: 'Samsung', series: 'Galaxy S25', name: 'Galaxy S25 Ultra', price: 114990, specs: 'Snapdragon 8 Elite, S Pen', inStock: true, icon: 'phone', colors: ['Silverblue', 'Black', 'Gray'], variants: [{ label: '256 ГБ', delta: 0 }, { label: '512 ГБ', delta: 14000 }] },
+      { id: 123, category: 'Телефоны', brand: 'Samsung', series: 'Galaxy S25', name: 'Galaxy S25+', price: 89990, specs: 'AMOLED 120 Гц', inStock: true, icon: 'phone', colors: ['Mint', 'Navy', 'Silver'], variants: [{ label: '256 ГБ', delta: 0 }, { label: '512 ГБ', delta: 12000 }] },
+      { id: 124, category: 'Телефоны', brand: 'Samsung', series: 'Galaxy S24', name: 'Galaxy S24 Ultra', price: 94990, specs: 'Титан, 200 Мп', inStock: true, icon: 'phone', colors: ['Violet', 'Gray', 'Black', 'Yellow'], variants: [{ label: '256 ГБ', delta: 0 }, { label: '512 ГБ', delta: 12000 }] },
+
+      // Телефоны: Google (Pixel 10 / 9)
+      { id: 111, category: 'Телефоны', brand: 'Google', series: 'Pixel 10', name: 'Google Pixel 10 Pro XL', price: 119990, specs: '6.8", Tensor G5', inStock: true, icon: 'phone', colors: ['Obsidian', 'Porcelain', 'Hazel'], variants: [{ label: '256 ГБ', delta: 0 }, { label: '512 ГБ', delta: 16000 }] },
+      { id: 112, category: 'Телефоны', brand: 'Google', series: 'Pixel 10', name: 'Google Pixel 10', price: 84990, specs: 'OLED 120 Гц', inStock: true, icon: 'phone', colors: ['Wintergreen', 'Obsidian', 'Blue'], variants: [{ label: '128 ГБ', delta: 0 }, { label: '256 ГБ', delta: 9000 }] },
+      { id: 113, category: 'Телефоны', brand: 'Google', series: 'Pixel 9', name: 'Google Pixel 9 Pro', price: 82990, specs: '16 ГБ ОЗУ, AI-камера', inStock: true, icon: 'phone', colors: ['Rose Quartz', 'Obsidian', 'Porcelain'], variants: [{ label: '128 ГБ', delta: 0 }, { label: '256 ГБ', delta: 10000 }] },
+
+      // Телефоны: Xiaomi
+      { id: 131, category: 'Телефоны', brand: 'Xiaomi', series: 'Xiaomi 15', name: 'Xiaomi 15 Ultra', price: 109990, specs: 'Leica оптика, 1" сенсор', inStock: true, icon: 'phone', colors: ['Black', 'White', 'Silver Chrome'], variants: [{ label: '512 ГБ', delta: 0 }, { label: '1 ТБ', delta: 15000 }] },
+      { id: 132, category: 'Телефоны', brand: 'Xiaomi', series: 'Xiaomi 15', name: 'Xiaomi 15', price: 79990, specs: 'Snapdragon 8 Elite, OLED', inStock: true, icon: 'phone', colors: ['Green', 'Black', 'White'], variants: [{ label: '256 ГБ', delta: 0 }, { label: '512 ГБ', delta: 9000 }] },
+      { id: 133, category: 'Телефоны', brand: 'Xiaomi', series: 'Xiaomi 14', name: 'Xiaomi 14T Pro', price: 56990, specs: '144 Гц, Leica', inStock: true, icon: 'phone', colors: ['Titan Gray', 'Titan Blue', 'Black'], variants: [{ label: '256 ГБ', delta: 0 }, { label: '512 ГБ', delta: 7000 }] },
+
+      // Ноутбуки
+      { id: 201, category: 'Ноутбуки', brand: 'Apple', series: 'MacBook Pro', name: 'MacBook Pro 14 M4', price: 189990, specs: '16 ГБ RAM, Liquid Retina XDR', inStock: true, icon: 'laptop', colors: ['Space Black', 'Silver'], variants: [{ label: '512 ГБ SSD', delta: 0 }, { label: '1 ТБ SSD', delta: 24000 }] },
+      { id: 202, category: 'Ноутбуки', brand: 'Samsung', series: 'Galaxy Book', name: 'Galaxy Book4 Pro', price: 144990, specs: 'AMOLED 14", 120 Гц', inStock: true, icon: 'laptop', colors: ['Moonstone Gray', 'Platinum Silver'], variants: [{ label: '512 ГБ', delta: 0 }, { label: '1 ТБ', delta: 18000 }] },
+      { id: 203, category: 'Ноутбуки', brand: 'Microsoft', series: 'Surface', name: 'Surface Laptop 7', price: 152990, specs: 'Snapdragon X Elite', inStock: true, icon: 'laptop', colors: ['Platinum', 'Black', 'Dune'], variants: [{ label: '512 ГБ', delta: 0 }, { label: '1 ТБ', delta: 20000 }] },
+      { id: 204, category: 'Ноутбуки', brand: 'Asus', series: 'ROG Zephyrus', name: 'ASUS ROG Zephyrus G14', price: 179990, specs: 'OLED 120 Гц, RTX', inStock: true, icon: 'laptop', colors: ['Eclipse Gray', 'Platinum White'], variants: [{ label: '1 ТБ', delta: 0 }, { label: '2 ТБ', delta: 22000 }] },
+
+      // Умные часы (по 2+ модели на бренд)
+      { id: 301, category: 'Умные часы', brand: 'Apple', series: 'Watch Ultra', name: 'Apple Watch Ultra 2', price: 84990, specs: 'Титан 49 мм, GPS + LTE', inStock: true, icon: 'watch', colors: ['Titanium', 'Black'], variants: [{ label: '49 мм LTE', delta: 0 }] },
+      { id: 302, category: 'Умные часы', brand: 'Apple', series: 'Series 10', name: 'Apple Watch Series 10', price: 46990, specs: 'OLED, быстрая зарядка', inStock: true, icon: 'watch', colors: ['Jet Black', 'Rose Gold', 'Silver'], variants: [{ label: '42 мм', delta: 0 }, { label: '46 мм', delta: 4000 }] },
+      { id: 303, category: 'Умные часы', brand: 'Samsung', series: 'Galaxy Watch', name: 'Galaxy Watch7 Ultra', price: 54990, specs: '47 мм, сапфир', inStock: true, icon: 'watch', colors: ['Titanium Gray', 'Titanium Silver'], variants: [{ label: '47 мм LTE', delta: 0 }] },
+      { id: 304, category: 'Умные часы', brand: 'Samsung', series: 'Galaxy Watch', name: 'Galaxy Watch7', price: 29990, specs: 'Wear OS, датчики здоровья', inStock: true, icon: 'watch', colors: ['Green', 'Silver', 'Cream'], variants: [{ label: '40 мм', delta: 0 }, { label: '44 мм', delta: 3500 }] },
+      { id: 305, category: 'Умные часы', brand: 'Google', series: 'Pixel Watch', name: 'Google Pixel Watch 3', price: 39990, specs: 'Actua дисплей, Wear OS', inStock: true, icon: 'watch', colors: ['Obsidian', 'Porcelain', 'Hazel'], variants: [{ label: '41 мм', delta: 0 }, { label: '45 мм LTE', delta: 6000 }] },
+      { id: 306, category: 'Умные часы', brand: 'Google', series: 'Pixel Watch', name: 'Google Pixel Watch 2', price: 26990, specs: 'GPS, автономность до 24 ч', inStock: true, icon: 'watch', colors: ['Matte Black', 'Champagne Gold'], variants: [{ label: '41 мм Wi-Fi', delta: 0 }, { label: '41 мм LTE', delta: 4500 }] },
+      { id: 307, category: 'Умные часы', brand: 'HUAWEI', series: 'Watch GT', name: 'HUAWEI Watch GT 5 Pro', price: 32990, specs: 'До 14 дней работы', inStock: true, icon: 'watch', colors: ['Black', 'Titanium'], variants: [{ label: '46 мм', delta: 0 }] },
+      { id: 308, category: 'Умные часы', brand: 'HUAWEI', series: 'Watch Fit', name: 'HUAWEI Watch FIT 3', price: 14990, specs: 'Лёгкий алюминиевый корпус', inStock: true, icon: 'watch', colors: ['Pink', 'White', 'Black'], variants: [{ label: 'Стандарт', delta: 0 }] },
+
+      // Наушники (по 2+ модели на бренд)
+      { id: 401, category: 'Наушники', brand: 'Apple', series: 'AirPods', name: 'AirPods Pro 2', price: 24990, specs: 'ANC, USB-C MagSafe', inStock: true, icon: 'audio', colors: ['White'], variants: [{ label: 'USB-C', delta: 0 }] },
+      { id: 402, category: 'Наушники', brand: 'Apple', series: 'AirPods', name: 'AirPods Max', price: 59990, specs: 'Накладные, Spatial Audio', inStock: true, icon: 'audio', colors: ['Midnight', 'Starlight', 'Blue', 'Orange'], variants: [{ label: 'USB-C', delta: 0 }] },
+      { id: 403, category: 'Наушники', brand: 'Samsung', series: 'Galaxy Buds', name: 'Galaxy Buds3 Pro', price: 19990, specs: '24-bit Hi-Fi, ANC', inStock: true, icon: 'audio', colors: ['Silver', 'White'], variants: [{ label: 'Базовая', delta: 0 }] },
+      { id: 404, category: 'Наушники', brand: 'Samsung', series: 'Galaxy Buds', name: 'Galaxy Buds FE', price: 9990, specs: 'Компактный кейс, ANC', inStock: true, icon: 'audio', colors: ['Graphite', 'White'], variants: [{ label: 'Базовая', delta: 0 }] },
+      { id: 405, category: 'Наушники', brand: 'JBL', series: 'Tour', name: 'JBL Tour One M2', price: 22990, specs: 'Накладные, до 50 ч', inStock: true, icon: 'audio', colors: ['Black', 'Champagne'], variants: [{ label: 'ANC', delta: 0 }] },
+      { id: 406, category: 'Наушники', brand: 'JBL', series: 'Live', name: 'JBL Live Beam 3', price: 16990, specs: 'Смарт-кейс с экраном', inStock: true, icon: 'audio', colors: ['Black', 'Blue', 'Silver'], variants: [{ label: 'ANC', delta: 0 }] },
+      { id: 407, category: 'Наушники', brand: 'Google', series: 'Pixel Buds', name: 'Pixel Buds Pro 2', price: 21990, specs: 'Tensor A1, ANC', inStock: true, icon: 'audio', colors: ['Peony', 'Porcelain', 'Hazel'], variants: [{ label: 'Базовая', delta: 0 }] },
+      { id: 408, category: 'Наушники', brand: 'Google', series: 'Pixel Buds', name: 'Pixel Buds A-Series', price: 10990, specs: 'Чистый звук, IPX4', inStock: true, icon: 'audio', colors: ['Charcoal', 'Clear White'], variants: [{ label: 'Базовая', delta: 0 }] },
+
+      // Игровые приставки и VR
+      { id: 501, category: 'Игровые приставки и VR', brand: 'Sony', series: 'PlayStation', name: 'PlayStation 5 Pro', price: 94990, specs: '2 ТБ SSD, Ray Tracing', inStock: true, icon: 'console', colors: ['White'], variants: [{ label: '2 ТБ SSD', delta: 0 }] },
+      { id: 502, category: 'Игровые приставки и VR', brand: 'Sony', series: 'PlayStation', name: 'PlayStation 5 Slim', price: 62990, specs: 'Дисковод / Digital', inStock: true, icon: 'console', colors: ['White', 'Black'], variants: [{ label: 'Digital 1 ТБ', delta: 0 }, { label: 'Disc 1 ТБ', delta: 8000 }] },
+      { id: 503, category: 'Игровые приставки и VR', brand: 'Microsoft', series: 'Xbox', name: 'Xbox Series X 2TB', price: 74990, specs: '4K 120 FPS', inStock: true, icon: 'console', colors: ['Black'], variants: [{ label: '2 ТБ', delta: 0 }] },
+      { id: 504, category: 'Игровые приставки и VR', brand: 'Nintendo', series: 'Switch', name: 'Nintendo Switch OLED', price: 34990, specs: '7" OLED, док-станция', inStock: true, icon: 'console', colors: ['White', 'Neon'], variants: [{ label: '64 ГБ', delta: 0 }] },
+      { id: 505, category: 'Игровые приставки и VR', brand: 'Meta', series: 'Quest', name: 'Meta Quest 3', price: 62990, specs: 'Mixed Reality, 4K+', inStock: true, icon: 'vr', colors: ['White'], variants: [{ label: '512 ГБ', delta: 0 }] },
+      { id: 506, category: 'Игровые приставки и VR', brand: 'Ray-Ban', series: 'Meta Glasses', name: 'Ray-Ban Meta Wayfarer', price: 39990, specs: 'Камера 12 Мп, AI', inStock: true, icon: 'vr', colors: ['Shiny Black', 'Matte Black'], variants: [{ label: 'Standard', delta: 0 }] }
+    ];
+
+    const PRODUCTS = safeLoadJSON(STORAGE_KEYS.catalog, SEED_PRODUCTS);
+
+    function getAccountStorageKey(baseKey, email) {
+      return `${baseKey}__${String(email || '').toLowerCase()}`;
+    }
+
+    const savedUser = safeLoadJSON(STORAGE_KEYS.user, null);
+    const state = {
+      page: 'home',
+      category: 'Все',
+      brand: 'Все',
+      series: 'Все',
+      search: '',
+      onlyStock: false,
+      maxPrice: 250000,
+      selectedVariantById: {},
+      selectedColorById: {},
+      cart: savedUser?.email
+        ? safeLoadJSON(getAccountStorageKey(STORAGE_KEYS.cart, savedUser.email), safeLoadJSON(STORAGE_KEYS.cart, []))
+        : safeLoadJSON(STORAGE_KEYS.cart, []),
+      favorites: savedUser?.email
+        ? safeLoadJSON(getAccountStorageKey(STORAGE_KEYS.favorites, savedUser.email), safeLoadJSON(STORAGE_KEYS.favorites, []))
+        : safeLoadJSON(STORAGE_KEYS.favorites, []),
+      orders: savedUser?.email
+        ? safeLoadJSON(getAccountStorageKey(STORAGE_KEYS.orders, savedUser.email), safeLoadJSON(STORAGE_KEYS.orders, []))
+        : safeLoadJSON(STORAGE_KEYS.orders, []),
+      usersDb: safeLoadJSON(STORAGE_KEYS.users, []),
+      user: savedUser,
+      authTab: 'login'
+    };
+
+    const BACKEND_CONFIG = safeLoadJSON('bytedog_supabase_cfg_v1', {
+      supabaseUrl: '',
+      supabaseAnonKey: ''
+    });
+
+    function saveBackendConfig() {
+      const url = (document.getElementById('sb-url')?.value || '').trim();
+      const key = (document.getElementById('sb-key')?.value || '').trim();
+      BACKEND_CONFIG.supabaseUrl = url;
+      BACKEND_CONFIG.supabaseAnonKey = key;
+      safeSaveJSON('bytedog_supabase_cfg_v1', BACKEND_CONFIG);
+      showToast(url && key ? 'Конфиг Supabase сохранён' : 'Используется локальная БД (localStorage)');
+    }
+
+    function loadUserData(email) {
+      if (!email) return;
+      state.cart = safeLoadJSON(getAccountStorageKey(STORAGE_KEYS.cart, email), state.cart);
+      state.favorites = safeLoadJSON(getAccountStorageKey(STORAGE_KEYS.favorites, email), state.favorites);
+      state.orders = safeLoadJSON(getAccountStorageKey(STORAGE_KEYS.orders, email), state.orders);
+    }
+
+    function saveUserData() {
+      safeSaveJSON(STORAGE_KEYS.cart, state.cart);
+      if (state.user?.email) {
+        safeSaveJSON(getAccountStorageKey(STORAGE_KEYS.cart, state.user.email), state.cart);
+        safeSaveJSON(getAccountStorageKey(STORAGE_KEYS.favorites, state.user.email), state.favorites);
+        safeSaveJSON(getAccountStorageKey(STORAGE_KEYS.orders, state.user.email), state.orders);
+      } else {
+        safeSaveJSON(STORAGE_KEYS.favorites, state.favorites);
+        safeSaveJSON(STORAGE_KEYS.orders, state.orders);
+      }
+    }
+
+    function initTheme() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.theme);
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (_) {}
+    }
+
+    function setPage(page) {
+      if (page === 'admin' && !state.user?.isAdmin) {
+        showToast('Раздел администратора доступен только после входа под админом');
+        page = 'home';
+      }
+      state.page = page;
+      ['home', 'catalog', 'admin', 'about', 'contacts'].forEach(p => {
+        const el = document.getElementById(`page-${p}`);
+        if (el) el.classList.toggle('hidden', p !== page);
+        const navBtn = document.getElementById(`nav-${p}`);
+        if (navBtn) {
+          navBtn.className = p === page
+            ? 'hidden md:inline-flex px-3 py-2 rounded-xl text-sm font-semibold bp-accent transition'
+            : 'hidden md:inline-flex px-3 py-2 rounded-xl text-sm font-semibold bp-surface-2 border bp-border hover:opacity-90 transition';
+        }
+      });
+      if (page === 'admin') {
+        const urlInput = document.getElementById('sb-url');
+        const keyInput = document.getElementById('sb-key');
+        if (urlInput) urlInput.value = BACKEND_CONFIG.supabaseUrl || '';
+        if (keyInput) keyInput.value = BACKEND_CONFIG.supabaseAnonKey || '';
+        renderAdminProducts();
+        renderAdminOrders();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function formatPrice(value) {
+      return new Intl.NumberFormat('ru-RU').format(value) + ' ₽';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem(STORAGE_KEYS.theme, next);
+      } catch (_) {}
+      showToast(next === 'dark' ? 'Включена тёмная тема' : 'Включена светлая тема');
+    }
+
+    function togglePriceFilter() {
+      const panel = document.getElementById('price-panel');
+      const label = document.getElementById('price-toggle-label');
+      const hidden = panel.classList.toggle('hidden');
+      label.textContent = hidden ? '▾' : '▴';
+    }
+
+    function scrollToCatalog() {
+      setPage('catalog');
+    }
+
+    function toggleLogoMenu() {
+      const menu = document.getElementById('logo-menu');
+      const btn = document.getElementById('logo-menu-btn');
+      if (!menu) return;
+      const isHidden = menu.classList.toggle('hidden');
+      if (btn) btn.setAttribute('aria-expanded', String(!isHidden));
+    }
+
+    function closeLogoMenu() {
+      const menu = document.getElementById('logo-menu');
+      const btn = document.getElementById('logo-menu-btn');
+      if (menu) menu.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('logo-menu');
+      const btn = document.getElementById('logo-menu-btn');
+      if (!menu || menu.classList.contains('hidden')) return;
+      if (!menu.contains(e.target) && !btn?.contains(e.target)) {
+        closeLogoMenu();
+      }
+    });
+
+    function resetFilters() {
+      state.category = 'Все';
+      state.brand = 'Все';
+      state.series = 'Все';
+      state.search = '';
+      state.onlyStock = false;
+      state.maxPrice = 250000;
+      document.getElementById('search-input').value = '';
+      document.getElementById('only-stock').checked = false;
+      document.getElementById('price-range').value = 250000;
+      document.getElementById('price-value').textContent = formatPrice(250000);
+      renderFilters();
+      renderProducts();
+    }
+
+    function updateFilters() {
+      state.search = document.getElementById('search-input').value.trim().toLowerCase();
+      state.onlyStock = document.getElementById('only-stock').checked;
+      state.maxPrice = Number(document.getElementById('price-range').value);
+      document.getElementById('price-value').textContent = formatPrice(state.maxPrice);
+      renderProducts();
+    }
+
+    function renderChips(containerId, items, active, onSelect) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = items.map(item => {
+        const isActive = item === active;
+        return `<button type="button" onclick="${onSelect}('${item.replace(/'/g, "\\'")}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 border transition ${isActive ? 'bp-accent border-transparent' : 'bp-surface-2 bp-border bp-muted'}">${item}</button>`;
+      }).join('');
+    }
+
+    function setCategory(cat) {
+      state.category = cat;
+      state.brand = 'Все';
+      state.series = 'Все';
+      renderFilters();
+      renderProducts();
+    }
+
+    function setBrand(brand) {
+      state.brand = brand;
+      state.series = 'Все';
+      renderFilters();
+      renderProducts();
+    }
+
+    function setSeries(series) {
+      state.series = series;
+      renderFilters();
+      renderProducts();
+    }
+
+    function renderFilters() {
+      const categories = ['Все', ...new Set(PRODUCTS.map(p => p.category))];
+      const byCat = state.category === 'Все' ? PRODUCTS : PRODUCTS.filter(p => p.category === state.category);
+      const brands = ['Все', ...new Set(byCat.map(p => p.brand))];
+      const byBrand = state.brand === 'Все' ? byCat : byCat.filter(p => p.brand === state.brand);
+      const seriesList = ['Все', ...new Set(byBrand.map(p => p.series))];
+
+      renderChips('category-chips', categories, state.category, 'setCategory');
+      renderChips('brand-chips', brands, state.brand, 'setBrand');
+      renderChips('series-chips', seriesList, state.series, 'setSeries');
+
+      const crumb = document.getElementById('hierarchy-breadcrumb');
+      if (crumb) {
+        crumb.textContent = `Путь: ${state.category} → ${state.brand} → ${state.series}`;
+      }
+    }
+
+    function getFilteredProducts() {
+      return PRODUCTS.filter(p => {
+        if (state.category !== 'Все' && p.category !== state.category) return false;
+        if (state.brand !== 'Все' && p.brand !== state.brand) return false;
+        if (state.series !== 'Все' && p.series !== state.series) return false;
+        if (state.onlyStock && !p.inStock) return false;
+        if (p.price > state.maxPrice) return false;
+        if (state.search) {
+          const hay = `${p.name} ${p.brand} ${p.series} ${p.category} ${p.specs}`.toLowerCase();
+          if (!hay.includes(state.search)) return false;
+        }
+        return true;
+      });
+    }
+
+    function getProductVariant(product) {
+      const variants = Array.isArray(product.variants) && product.variants.length
+        ? product.variants
+        : [{ label: 'Базовая', delta: 0 }];
+      const idx = Math.min(state.selectedVariantById[product.id] || 0, variants.length - 1);
+      return variants[idx];
+    }
+
+    function getProductColor(product) {
+      const colors = Array.isArray(product.colors) && product.colors.length
+        ? product.colors
+        : ['Классический'];
+      const idx = Math.min(state.selectedColorById[product.id] || 0, colors.length - 1);
+      return colors[idx];
+    }
+
+    function selectProductVariant(productId, variantIndex) {
+      state.selectedVariantById[productId] = variantIndex;
+      renderProducts();
+      const modal = document.getElementById('product-modal');
+      if (modal && !modal.classList.contains('hidden')) {
+        openProductModal(productId);
+      }
+    }
+
+    function selectProductColor(productId, colorIndex) {
+      state.selectedColorById[productId] = colorIndex;
+      renderProducts();
+      const modal = document.getElementById('product-modal');
+      if (modal && !modal.classList.contains('hidden')) {
+        openProductModal(productId);
+      }
+    }
+
+    function getColorSwatch(colorName) {
+      const key = String(colorName || '').toLowerCase();
+      if (key.includes('black') || key.includes('чёрн') || key.includes('obsidian') || key.includes('midnight') || key.includes('graphite') || key.includes('charcoal')) return '#1e293b';
+      if (key.includes('white') || key.includes('бел') || key.includes('porcelain') || key.includes('starlight') || key.includes('cream')) return '#f8fafc';
+      if (key.includes('silver') || key.includes('серебр') || key.includes('titanium') || key.includes('титан') || key.includes('gray') || key.includes('grey') || key.includes('platinum') || key.includes('moonstone')) return '#94a3b8';
+      if (key.includes('blue') || key.includes('син') || key.includes('glacier') || key.includes('sky') || key.includes('indigo') || key.includes('cobalt') || key.includes('navy') || key.includes('ультрамарин')) return '#3b82f6';
+      if (key.includes('red') || key.includes('бордов') || key.includes('burgundy') || key.includes('volcanic')) return '#dc2626';
+      if (key.includes('rose') || key.includes('pink') || key.includes('роз') || key.includes('peony')) return '#f472b6';
+      if (key.includes('green') || key.includes('зел') || key.includes('mint') || key.includes('hazel') || key.includes('emerald') || key.includes('wintergreen')) return '#10b981';
+      if (key.includes('gold') || key.includes('золот') || key.includes('champagne') || key.includes('dune') || key.includes('desert') || key.includes('yellow')) return '#eab308';
+      if (key.includes('orange') || key.includes('оранж')) return '#f97316';
+      if (key.includes('purple') || key.includes('violet') || key.includes('фиолет')) return '#8b5cf6';
+      return '#64748b';
+    }
+
+    function openProductModal(productId) {
+      const prod = PRODUCTS.find(p => p.id === productId);
+      if (!prod) return;
+      const variants = Array.isArray(prod.variants) && prod.variants.length ? prod.variants : [{ label: 'Базовая', delta: 0 }];
+      const colors = Array.isArray(prod.colors) && prod.colors.length ? prod.colors : ['Классический'];
+      const vIdx = Math.min(state.selectedVariantById[prod.id] || 0, variants.length - 1);
+      const cIdx = Math.min(state.selectedColorById[prod.id] || 0, colors.length - 1);
+      const finalPrice = Math.max(0, Number(prod.price) + Number(variants[vIdx].delta || 0));
+
+      document.getElementById('pm-meta').textContent = `${prod.category} • ${prod.brand} • ${prod.series}`;
+      document.getElementById('pm-title').textContent = prod.name;
+      document.getElementById('pm-visual').innerHTML = renderDeviceVisual(prod);
+      document.getElementById('pm-specs').textContent = prod.specs;
+      document.getElementById('pm-price').textContent = formatPrice(finalPrice);
+
+      document.getElementById('pm-colors').innerHTML = colors.map((c, i) => `
+        <button type="button" onclick="selectProductColor(${prod.id}, ${i})" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border ${i === cIdx ? 'bp-accent border-transparent' : 'bp-surface-2 bp-border bp-muted'}">
+          <span class="w-3 h-3 rounded-full border border-black/25 shrink-0" style="background:${getColorSwatch(c)}"></span>
+          <span>${c}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('pm-variants').innerHTML = variants.map((v, i) => `
+        <button type="button" onclick="selectProductVariant(${prod.id}, ${i})" class="px-3 py-1.5 rounded-xl text-xs font-semibold border ${i === vIdx ? 'bp-accent border-transparent' : 'bp-surface-2 bp-border bp-muted'}">${v.label}</button>
+      `).join('');
+
+      const addBtn = document.getElementById('pm-add-btn');
+      addBtn.onclick = () => {
+        addToCart(prod.id);
+        closeModal('product-modal');
+      };
+
+      const modal = document.getElementById('product-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderDeviceVisual(product) {
+      const iconMap = {
+        phone: '📱',
+        laptop: '💻',
+        watch: '⌚',
+        audio: '🎧',
+        console: '🎮',
+        vr: '🕶️'
+      };
+      const emoji = iconMap[product.icon] || '⚡';
+      return `
+        <div class="h-32 rounded-2xl bp-surface-2 border bp-border flex flex-col items-center justify-center gap-1.5">
+          <span class="text-3xl">${emoji}</span>
+          <span class="text-[11px] font-bold uppercase tracking-wider bp-muted">${product.brand} • ${product.series}</span>
+        </div>
+      `;
+    }
+
+    function renderProducts() {
+      const list = getFilteredProducts();
+      const grid = document.getElementById('products-grid');
+      document.getElementById('results-count').textContent = `Найдено моделей: ${list.length}`;
+      document.getElementById('stat-total').textContent = PRODUCTS.length;
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full rounded-3xl border bp-border bp-surface p-10 text-center bp-muted">По текущим фильтрам ничего не найдено. Нажми «Сброс».</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(p => {
+        const isFav = state.favorites.includes(p.id);
+        const variants = Array.isArray(p.variants) && p.variants.length ? p.variants : [{ label: 'Базовая', delta: 0 }];
+        const colors = Array.isArray(p.colors) && p.colors.length ? p.colors : ['Классический'];
+        const activeIdx = Math.min(state.selectedVariantById[p.id] || 0, variants.length - 1);
+        const activeColorIdx = Math.min(state.selectedColorById[p.id] || 0, colors.length - 1);
+        const activeVariant = variants[activeIdx];
+        const activeColor = colors[activeColorIdx];
+        const finalPrice = Math.max(0, Number(p.price) + Number(activeVariant.delta || 0));
+
+        return `
+          <article class="rounded-3xl border bp-border bp-surface p-4 flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="relative cursor-pointer" onclick="openProductModal(${p.id})">
+                ${renderDeviceVisual(p)}
+                <div class="absolute top-2.5 right-2.5 flex gap-1.5" onclick="event.stopPropagation()">
+                  <button type="button" onclick="toggleFavorite(${p.id})" aria-label="В избранное" class="w-8 h-8 rounded-xl bp-surface border bp-border text-xs">${isFav ? '♥' : '♡'}</button>
+                </div>
+              </div>
+              <div>
+                <div class="text-[11px] bp-muted">${p.category} • ${activeColor}</div>
+                <button type="button" onclick="openProductModal(${p.id})" class="font-bold text-base leading-snug text-left hover:text-orange-400 transition">${p.name}</button>
+                <p class="text-xs bp-muted mt-1">${p.specs}</p>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${variants.map((v, i) => `
+                  <button
+                    type="button"
+                    onclick="selectProductVariant(${p.id}, ${i})"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${i === activeIdx ? 'bp-accent border-transparent' : 'bp-surface-2 bp-border bp-muted'}"
+                  >${v.label}</button>
+                `).join('')}
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                ${colors.map((c, i) => `
+                  <button
+                    type="button"
+                    title="${c}"
+                    onclick="selectProductColor(${p.id}, ${i})"
+                    class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[10px] font-semibold border transition ${i === activeColorIdx ? 'border-orange-500 text-orange-400 bg-orange-500/10' : 'bp-border bp-muted'}"
+                  >
+                    <span class="w-2.5 h-2.5 rounded-full border border-black/25 shrink-0" style="background:${getColorSwatch(c)}"></span>
+                    <span>${c}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t bp-border">
+              <div>
+                <div class="font-extrabold text-base">${formatPrice(finalPrice)}</div>
+                <div class="text-[11px] ${p.inStock ? 'text-emerald-400' : 'text-rose-400'}">${p.inStock ? 'В наличии' : 'Под заказ'}</div>
+              </div>
+              <button type="button" onclick="addToCart(${p.id})" class="px-3.5 py-2 rounded-xl text-xs font-bold bp-accent hover:opacity-95 transition">
+                В корзину
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleFavorite(id) {
+      const idx = state.favorites.indexOf(id);
+      if (idx >= 0) state.favorites.splice(idx, 1);
+      else state.favorites.push(id);
+      saveUserData();
+      renderProducts();
+    }
+
+    function addToCart(id) {
+      const prod = PRODUCTS.find(p => p.id === id);
+      if (!prod) return;
+      const variant = getProductVariant(prod);
+      const color = getProductColor(prod);
+      const finalPrice = Math.max(0, Number(prod.price) + Number(variant.delta || 0));
+      const skuKey = `${prod.id}:${color}:${variant.label}`;
+      const existing = state.cart.find(item => item.skuKey === skuKey);
+      if (existing) existing.qty += 1;
+      else state.cart.push({ skuKey, id: prod.id, name: `${prod.name} (${color}, ${variant.label})`, price: finalPrice, qty: 1 });
+      saveUserData();
+      renderCart();
+      showToast(`Добавлено: ${prod.name} · ${color} · ${variant.label}`);
+    }
+
+    function changeQty(skuKey, delta) {
+      const item = state.cart.find(i => i.skuKey === skuKey);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) state.cart = state.cart.filter(i => i.skuKey !== skuKey);
+      saveUserData();
+      renderCart();
+    }
+
+    function renderCart() {
+      const count = state.cart.reduce((s, i) => s + i.qty, 0);
+      const total = state.cart.reduce((s, i) => s + i.qty * i.price, 0);
+      document.getElementById('cart-count').textContent = count;
+      document.getElementById('cart-total').textContent = formatPrice(total);
+
+      const list = document.getElementById('cart-items');
+      if (!state.cart.length) {
+        list.innerHTML = `<div class="text-sm bp-muted text-center py-8">Корзина пуста</div>`;
+        return;
+      }
+      list.innerHTML = state.cart.map(item => `
+        <div class="rounded-2xl border bp-border bp-surface-2 p-3 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-bold">${item.name}</div>
+            <div class="text-xs bp-muted">${formatPrice(item.price)}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="changeQty('${item.skuKey.replace(/'/g, "\\'")}', -1)" class="w-7 h-7 rounded-lg border bp-border">−</button>
+            <span class="text-sm font-bold w-5 text-center">${item.qty}</span>
+            <button type="button" onclick="changeQty('${item.skuKey.replace(/'/g, "\\'")}', 1)" class="w-7 h-7 rounded-lg border bp-border">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleCart(open) {
+      document.getElementById('cart-drawer').classList.toggle('hidden', !open);
+    }
+
+    function checkoutCart() {
+      if (!state.cart.length) {
+        showToast('Сначала добавь товар в корзину');
+        return;
+      }
+      const total = state.cart.reduce((s, i) => s + i.qty * i.price, 0);
+      state.orders.unshift({
+        id: 'BP-' + Math.floor(1000 + Math.random() * 9000),
+        date: new Date().toLocaleDateString('ru-RU'),
+        total,
+        itemsCount: state.cart.reduce((s, i) => s + i.qty, 0)
+      });
+      state.cart = [];
+      saveUserData();
+      renderCart();
+      toggleCart(false);
+      showToast('Заказ оформлен и сохранён в аккаунте');
+    }
+
+    function handleAuthButtonClick() {
+      if (state.user) {
+        openProfileModal();
+        return;
+      }
+      openAuthModal('login');
+    }
+
+    function logoutUser() {
+      state.user = null;
+      try { localStorage.removeItem(STORAGE_KEYS.user); } catch (_) {}
+      renderAuthButton();
+      closeModal('profile-modal');
+      if (state.page === 'admin') setPage('home');
+      showToast('Вы вышли из аккаунта');
+    }
+
+    function renderAuthButton() {
+      const btn = document.getElementById('auth-btn');
+      const admBtn = document.getElementById('admin-btn');
+      btn.textContent = state.user ? `${state.user.name} · Кабинет` : 'Войти';
+      admBtn.classList.toggle('hidden', !state.user?.isAdmin);
+    }
+
+    function openProfileModal() {
+      if (!state.user) return;
+      document.getElementById('profile-meta').textContent =
+        `${state.user.email} • ${state.user.isAdmin ? 'Администратор' : 'Покупатель'}`;
+
+      const favItems = PRODUCTS.filter(p => state.favorites.includes(p.id));
+      document.getElementById('profile-favorites').innerHTML = favItems.length
+        ? favItems.map(p => `<div class="p-2 rounded-xl border bp-border bp-surface">${p.brand} ${p.name} — ${formatPrice(p.price)}</div>`).join('')
+        : '<div>Пока ничего не добавлено</div>';
+
+      document.getElementById('profile-orders').innerHTML = state.orders.length
+        ? state.orders.map(o => `<div class="p-2 rounded-xl border bp-border bp-surface">#${o.id} · ${o.date} · ${o.itemsCount} шт. · <strong>${formatPrice(o.total)}</strong></div>`).join('')
+        : '<div>Заказов пока нет</div>';
+
+      const modal = document.getElementById('profile-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function adminAddProduct(e) {
+      e.preventDefault();
+      const form = e.target;
+      const category = (form.querySelector('input[placeholder="Категория"]')?.value || '').trim();
+      const brand = (form.querySelector('input[placeholder="Бренд"]')?.value || '').trim();
+      const series = (form.querySelector('input[placeholder="Серия"]')?.value || '').trim();
+      const name = (form.querySelector('input[placeholder="Название модели"]')?.value || '').trim();
+      if (!category || !brand || !series || !name) return;
+
+      const iconMap = {
+        'Телефоны': 'phone',
+        'Ноутбуки': 'laptop',
+        'Умные часы': 'watch',
+        'Наушники': 'audio'
+      };
+      PRODUCTS.unshift({
+        id: Date.now(),
+        category,
+        brand,
+        series,
+        name,
+        price: 59990,
+        specs: 'Добавлено администратором',
+        inStock: true,
+        icon: iconMap[category] || 'console',
+        variants: [{ label: 'Базовая', delta: 0 }]
+      });
+      safeSaveJSON(STORAGE_KEYS.catalog, PRODUCTS);
+      form.reset();
+      renderFilters();
+      renderProducts();
+      renderAdminProducts();
+      showToast('Товар добавлен в каталог');
+    }
+
+    function adminToggleStock(id) {
+      const item = PRODUCTS.find(p => p.id === id);
+      if (!item) return;
+      item.inStock = !item.inStock;
+      safeSaveJSON(STORAGE_KEYS.catalog, PRODUCTS);
+      renderProducts();
+      renderAdminProducts();
+    }
+
+    function renderAdminProducts() {
+      const markup = PRODUCTS.slice(0, 20).map(p => `
+        <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl border bp-border bp-surface-2 text-xs">
+          <div>
+            <strong>${p.name}</strong> <span class="bp-muted">(${p.category} · ${p.brand} · ${p.series})</span>
+          </div>
+          <button type="button" onclick="adminToggleStock(${p.id})" class="px-3 py-1 rounded-lg font-bold ${p.inStock ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+            ${p.inStock ? 'В наличии' : 'Под заказ'}
+          </button>
+        </div>
+      `).join('');
+      const modalWrap = document.getElementById('admin-products-list');
+      const pageWrap = document.getElementById('page-admin-products-list');
+      if (modalWrap) modalWrap.innerHTML = markup;
+      if (pageWrap) pageWrap.innerHTML = markup;
+    }
+
+    function renderAdminOrders() {
+      const wrap = document.getElementById('page-admin-orders-list');
+      if (!wrap) return;
+      if (!state.orders.length) {
+        wrap.innerHTML = '<div>Заказов пока нет</div>';
+        return;
+      }
+      wrap.innerHTML = state.orders.map(o => `
+        <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl border bp-border bp-surface-2 text-xs">
+          <div><strong>#${o.id}</strong> · ${o.date} · ${o.itemsCount} шт.</div>
+          <div class="font-bold">${formatPrice(o.total)}</div>
+        </div>
+      `).join('');
+    }
+
+    function switchAuthTab(tab) {
+      state.authTab = tab;
+      const isReg = tab === 'register';
+      document.getElementById('auth-title').textContent = isReg ? 'Регистрация' : 'Вход в аккаунт';
+      document.getElementById('auth-name-wrap').classList.toggle('hidden', !isReg);
+      document.getElementById('tab-login').className = `py-2 rounded-xl text-sm ${!isReg ? 'font-bold bp-accent' : 'font-semibold bp-muted'}`;
+      document.getElementById('tab-register').className = `py-2 rounded-xl text-sm ${isReg ? 'font-bold bp-accent' : 'font-semibold bp-muted'}`;
+    }
+
+    function submitAuth(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim().toLowerCase();
+      const password = document.getElementById('auth-password').value;
+      const requestedAdmin = document.getElementById('auth-admin-demo').checked;
+      const inputName = document.getElementById('auth-name').value.trim();
+
+      let account = state.usersDb.find(u => u.email === email);
+      if (state.authTab === 'register') {
+        if (account) {
+          showToast('Аккаунт с таким email уже существует');
+          return;
+        }
+        account = {
+          email,
+          password,
+          name: inputName || email.split('@')[0],
+          isAdmin: requestedAdmin
+        };
+        state.usersDb.push(account);
+        safeSaveJSON(STORAGE_KEYS.users, state.usersDb);
+      } else {
+        if (!account) {
+          account = {
+            email,
+            password,
+            name: inputName || email.split('@')[0],
+            isAdmin: requestedAdmin
+          };
+          state.usersDb.push(account);
+          safeSaveJSON(STORAGE_KEYS.users, state.usersDb);
+        } else if (account.password !== password) {
+          showToast('Неверный пароль для этого аккаунта');
+          return;
+        }
+      }
+
+      state.user = { email: account.email, name: account.name, isAdmin: Boolean(account.isAdmin) };
+      safeSaveJSON(STORAGE_KEYS.user, state.user);
+      loadUserData(account.email);
+      renderAuthButton();
+      renderCart();
+      renderProducts();
+      closeModal('auth-modal');
+      showToast(`Добро пожаловать, ${account.name}`);
+    }
+
+    function openSupportModal() {
+      const modal = document.getElementById('support-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function submitSupport(e) {
+      e.preventDefault();
+      e.target.reset();
+      closeModal('support-modal');
+      showToast('Обращение отправлено в поддержку');
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    initTheme();
+    if (state.user?.email) loadUserData(state.user.email);
+    setPage('home');
+    renderAuthButton();
+    renderFilters();
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
